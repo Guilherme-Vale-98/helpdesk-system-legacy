@@ -128,3 +128,38 @@ table input[type="submit"] { padding: .35rem .8rem; font-size: .8rem; }
 .login-brand { color: #2563eb; font-size: 1.75rem; font-weight: 700; margin-bottom: 1rem; }
 
 a { color: #2563eb; }
+
+/* desktop width for the ticket search box (full width on mobile below) */
+.filter-text { width: 20rem; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+    .container { padding: 0 1rem; }
+
+    /* header stacks brand and user controls when tight */
+    .header-inner { flex-wrap: wrap; gap: .5rem; }
+    .brand { font-size: 1.25rem; }
+
+    /* nav tabs scroll sideways instead of breaking the layout */
+    .nav-inner { overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+    .nav-link { padding: .75rem .75rem; }
+
+    .content { padding-top: 1rem; padding-bottom: 1rem; }
+    .content h1 { font-size: 1.4rem; }
+    .card { padding: 1rem; }
+
+    /* dashboard stat cards: two per row */
+    .stat { flex: 1 1 40%; min-width: 8rem; padding: .75rem 1rem; }
+    .stat .stat-value { font-size: 1.4rem; }
+
+    /* plain h:dataTable pages (dashboard, admin, comments): the table
+       scrolls horizontally inside its card instead of bursting the page.
+       The PrimeFaces ticket table doesn't need this — reflow handles it. */
+    .data-table { display: block; overflow-x: auto; }
+
+    /* form controls go full width */
+    .card input[type="text"], .card input[type="password"],
+    .card textarea, .card select, .filter-text { width: 100%; max-width: 100%; }
+
+    .login-card { padding: 1.5rem; }
+}

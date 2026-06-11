@@ -2,6 +2,7 @@
                 xmlns:h="jakarta.faces.html"
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
                 template="/WEB-INF/templates/main.xhtml">
 
     <ui:define name="title">Tickets</ui:define>
@@ -12,96 +13,69 @@
 
         <h:form id="searchForm">
             <div class="card">
-                <h:panelGrid columns="4" cellpadding="4">
-                    <h:outputLabel for="text" value="Search:"/>
-                    <h:outputLabel for="status" value="Status:"/>
-                    <h:outputLabel for="priority" value="Priority:"/>
-                    <h:outputText value=""/>
-
-                    <h:inputText id="text" value="#{ticketListBean.criteria.searchText}"
-                                 title="ticket number or title"/>
-                    <h:selectOneMenu id="status" value="#{ticketListBean.criteria.status}">
-                        <f:selectItem itemValue="#{null}" itemLabel="All" noSelectionOption="true"/>
-                        <f:selectItems value="#{ticketListBean.statuses}"/>
-                    </h:selectOneMenu>
-                    <h:selectOneMenu id="priority" value="#{ticketListBean.criteria.priority}">
-                        <f:selectItem itemValue="#{null}" itemLabel="All" noSelectionOption="true"/>
-                        <f:selectItems value="#{ticketListBean.priorities}"/>
-                    </h:selectOneMenu>
-                    <h:commandButton id="searchButton" value="Search"
-                                     action="#{ticketListBean.search}"/>
-                </h:panelGrid>
-
-                <p class="subtitle" style="margin-bottom: 0;">
-                    <h:outputText value="#{ticketListBean.totalCount} ticket(s) found"/>
-                </p>
+                <p:inputText id="text" value="#{ticketListBean.criteria.searchText}"
+                             placeholder="ticket number or title" styleClass="filter-text"/>
+                &#160;
+                <p:selectOneMenu id="status" value="#{ticketListBean.criteria.status}">
+                    <f:selectItem itemValue="#{null}" itemLabel="All statuses"
+                                  noSelectionOption="true"/>
+                    <f:selectItems value="#{ticketListBean.statuses}"/>
+                </p:selectOneMenu>
+                &#160;
+                <p:selectOneMenu id="priority" value="#{ticketListBean.criteria.priority}">
+                    <f:selectItem itemValue="#{null}" itemLabel="All priorities"
+                                  noSelectionOption="true"/>
+                    <f:selectItems value="#{ticketListBean.priorities}"/>
+                </p:selectOneMenu>
+                &#160;
+                <p:commandButton id="searchButton" value="Search" icon="pi pi-search"
+                                 action="#{ticketListBean.search}"
+                                 update="ticketTable"/>
             </div>
 
             <div class="card" style="padding: 0; overflow: hidden;">
-                <h:dataTable id="ticketTable" value="#{ticketListBean.tickets}" var="t"
-                             styleClass="data-table"
-                             rendered="#{not empty ticketListBean.tickets}">
-                    <h:column>
-                        <f:facet name="header">
-                            <h:commandLink id="sortTitle" action="#{ticketListBean.sortBy('title')}"
-                                           value="Title#{ticketListBean.sortIndicator('title')}"/>
-                        </f:facet>
+                <p:dataTable id="ticketTable" widgetVar="ticketsTable"
+                             value="#{ticketListBean.lazyModel}" var="t"
+                             reflow="true"
+                             lazy="true" paginator="true" rows="10"
+                             paginatorPosition="bottom"
+                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} tickets"
+                             emptyMessage="No tickets found.">
+
+                    <p:column headerText="Title" sortBy="#{t.title}">
                         <h:link outcome="/tickets/detail" value="#{t.title}">
                             <f:param name="id" value="#{t.id}"/>
                         </h:link>
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">
-                            <h:commandLink id="sortStatus" action="#{ticketListBean.sortBy('status')}"
-                                           value="Status#{ticketListBean.sortIndicator('status')}"/>
-                        </f:facet>
+                    </p:column>
+
+                    <p:column headerText="Status" sortBy="#{t.status}">
                         <span class="badge badge-#{t.status}">#{t.status}</span>
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">
-                            <h:commandLink id="sortPriority" action="#{ticketListBean.sortBy('priority')}"
-                                           value="Priority#{ticketListBean.sortIndicator('priority')}"/>
-                        </f:facet>
+                    </p:column>
+
+                    <p:column headerText="Priority" sortBy="#{t.priority}">
                         <span class="prio prio-#{t.priority}">#{t.priority}</span>
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">
-                            <h:commandLink id="sortDepartment" action="#{ticketListBean.sortBy('department')}"
-                                           value="Department#{ticketListBean.sortIndicator('department')}"/>
-                        </f:facet>
+                    </p:column>
+
+                    <p:column headerText="Department" sortBy="#{t.department}">
                         #{t.department.name}
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">Created by</f:facet>
+                    </p:column>
+
+                    <p:column headerText="Created by">
                         #{t.creator.fullName}
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">Assigned to</f:facet>
+                    </p:column>
+
+                    <p:column headerText="Assigned to">
                         #{empty t.assignedAgent ? '-' : t.assignedAgent.fullName}
-                    </h:column>
-                    <h:column>
-                        <f:facet name="header">
-                            <h:commandLink id="sortCreated" action="#{ticketListBean.sortBy('createdAt')}"
-                                           value="Created#{ticketListBean.sortIndicator('createdAt')}"/>
-                        </f:facet>
+                    </p:column>
+
+                    <p:column headerText="Created" sortBy="#{t.createdAt}">
                         <h:outputText value="#{t.createdAt}">
                             <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
                         </h:outputText>
-                    </h:column>
-                </h:dataTable>
-
-                <h:outputText value="No tickets found." style="display:block; padding:1.5rem;"
-                              rendered="#{empty ticketListBean.tickets}"/>
+                    </p:column>
+                </p:dataTable>
             </div>
-
-            <p>
-                <h:commandButton value="Previous" action="#{ticketListBean.previousPage}"
-                                 rendered="#{ticketListBean.hasPrevious}"/>
-                <h:outputText value=" Page #{ticketListBean.currentPageNumber} of #{ticketListBean.totalPages} "
-                              rendered="#{ticketListBean.totalPages gt 0}"/>
-                <h:commandButton value="Next" action="#{ticketListBean.nextPage}"
-                                 rendered="#{ticketListBean.hasNext}"/>
-            </p>
         </h:form>
     </ui:define>
 </ui:composition>
