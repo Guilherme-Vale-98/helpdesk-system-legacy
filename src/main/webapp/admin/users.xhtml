@@ -1,0 +1,92 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">Users</ui:define>
+
+    <ui:define name="content">
+        <h1>User Management</h1>
+        <p class="subtitle">Create accounts and control who can log in</p>
+
+        <h:messages globalOnly="true" styleClass="messages"/>
+
+        <div class="card" style="padding:0; overflow:hidden;">
+            <h:form id="listForm">
+                <h:dataTable value="#{adminUserBean.users}" var="u" styleClass="data-table">
+                    <h:column>
+                        <f:facet name="header">Name</f:facet>
+                        #{u.fullName}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Email</f:facet>
+                        #{u.email}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Roles</f:facet>
+                        #{u.roles}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Departments</f:facet>
+                        <ui:repeat value="#{u.departments.toArray()}" var="d">
+                            #{d.name}&#160;
+                        </ui:repeat>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Active</f:facet>
+                        <span class="badge #{u.active ? 'badge-RESOLVED' : 'badge-CLOSED'}">
+                            #{u.active ? 'ACTIVE' : 'INACTIVE'}
+                        </span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <h:commandButton value="Deactivate" action="#{adminUserBean.deactivate(u.id)}"
+                                         rendered="#{u.active}"/>
+                        <h:commandButton value="Activate" action="#{adminUserBean.activate(u.id)}"
+                                         rendered="#{!u.active}"/>
+                    </h:column>
+                </h:dataTable>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0;">Create user</h2>
+            <h:form id="createForm">
+                <p>
+                    <h:outputLabel for="fullName" value="Full name"/><br/>
+                    <h:inputText id="fullName" value="#{adminUserBean.command.fullName}" size="40"/>
+                    <h:message for="fullName" styleClass="field-error"/>
+                </p>
+                <p>
+                    <h:outputLabel for="email" value="Email"/><br/>
+                    <h:inputText id="email" value="#{adminUserBean.command.email}" size="40"/>
+                    <h:message for="email" styleClass="field-error"/>
+                </p>
+                <p>
+                    <h:outputLabel for="password" value="Password"/><br/>
+                    <h:inputSecret id="password" value="#{adminUserBean.command.password}" size="40"/>
+                    <h:message for="password" styleClass="field-error"/>
+                </p>
+                <p>
+                    <h:outputLabel for="roles" value="Roles"/><br/>
+                    <h:selectManyCheckbox id="roles" value="#{adminUserBean.command.roles}">
+                        <f:selectItems value="#{adminUserBean.allRoles}"/>
+                    </h:selectManyCheckbox>
+                    <h:message for="roles" styleClass="field-error"/>
+                </p>
+                <p>
+                    <h:outputLabel for="departments" value="Departments (for agents)"/><br/>
+                    <h:selectManyCheckbox id="departments" value="#{adminUserBean.command.departmentIds}">
+                        <f:selectItems value="#{adminUserBean.departments}" var="d"
+                                       itemValue="#{d.id}" itemLabel="#{d.name}"/>
+                    </h:selectManyCheckbox>
+                </p>
+                <p>
+                    <h:commandButton id="createButton" value="Create user"
+                                     action="#{adminUserBean.create}"/>
+                </p>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

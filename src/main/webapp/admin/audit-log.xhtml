@@ -1,0 +1,43 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">Audit Log</ui:define>
+
+    <ui:define name="content">
+        <h1>Audit Log</h1>
+        <p class="subtitle">Latest #{auditLogBean.maxEntries} entries, newest first</p>
+
+        <h:messages globalOnly="true" styleClass="messages"/>
+
+        <div class="card" style="padding:0; overflow:hidden;">
+            <h:dataTable value="#{auditLogBean.logs}" var="l" styleClass="data-table"
+                         rendered="#{not empty auditLogBean.logs}">
+                <h:column>
+                    <f:facet name="header">When</f:facet>
+                    <h:outputText value="#{l.createdAt}">
+                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                    </h:outputText>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Actor</f:facet>
+                    #{empty l.actor ? 'system' : l.actor.email}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Action</f:facet>
+                    #{l.actionType}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Target</f:facet>
+                    #{l.entityType}##{l.entityId}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Summary</f:facet>
+                    #{l.summary}
+                </h:column>
+            </h:dataTable>
+        </div>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,107 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">Tickets</ui:define>
+
+    <ui:define name="content">
+        <h1>Tickets</h1>
+        <p class="subtitle">Search, filter and follow your tickets</p>
+
+        <h:form id="searchForm">
+            <div class="card">
+                <h:panelGrid columns="4" cellpadding="4">
+                    <h:outputLabel for="text" value="Search:"/>
+                    <h:outputLabel for="status" value="Status:"/>
+                    <h:outputLabel for="priority" value="Priority:"/>
+                    <h:outputText value=""/>
+
+                    <h:inputText id="text" value="#{ticketListBean.criteria.searchText}"
+                                 title="ticket number or title"/>
+                    <h:selectOneMenu id="status" value="#{ticketListBean.criteria.status}">
+                        <f:selectItem itemValue="#{null}" itemLabel="All" noSelectionOption="true"/>
+                        <f:selectItems value="#{ticketListBean.statuses}"/>
+                    </h:selectOneMenu>
+                    <h:selectOneMenu id="priority" value="#{ticketListBean.criteria.priority}">
+                        <f:selectItem itemValue="#{null}" itemLabel="All" noSelectionOption="true"/>
+                        <f:selectItems value="#{ticketListBean.priorities}"/>
+                    </h:selectOneMenu>
+                    <h:commandButton id="searchButton" value="Search"
+                                     action="#{ticketListBean.search}"/>
+                </h:panelGrid>
+
+                <p class="subtitle" style="margin-bottom: 0;">
+                    <h:outputText value="#{ticketListBean.totalCount} ticket(s) found"/>
+                </p>
+            </div>
+
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <h:dataTable id="ticketTable" value="#{ticketListBean.tickets}" var="t"
+                             styleClass="data-table"
+                             rendered="#{not empty ticketListBean.tickets}">
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink id="sortTitle" action="#{ticketListBean.sortBy('title')}"
+                                           value="Title#{ticketListBean.sortIndicator('title')}"/>
+                        </f:facet>
+                        <h:link outcome="/tickets/detail" value="#{t.title}">
+                            <f:param name="id" value="#{t.id}"/>
+                        </h:link>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink id="sortStatus" action="#{ticketListBean.sortBy('status')}"
+                                           value="Status#{ticketListBean.sortIndicator('status')}"/>
+                        </f:facet>
+                        <span class="badge badge-#{t.status}">#{t.status}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink id="sortPriority" action="#{ticketListBean.sortBy('priority')}"
+                                           value="Priority#{ticketListBean.sortIndicator('priority')}"/>
+                        </f:facet>
+                        <span class="prio prio-#{t.priority}">#{t.priority}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink id="sortDepartment" action="#{ticketListBean.sortBy('department')}"
+                                           value="Department#{ticketListBean.sortIndicator('department')}"/>
+                        </f:facet>
+                        #{t.department.name}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Created by</f:facet>
+                        #{t.creator.fullName}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Assigned to</f:facet>
+                        #{empty t.assignedAgent ? '-' : t.assignedAgent.fullName}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink id="sortCreated" action="#{ticketListBean.sortBy('createdAt')}"
+                                           value="Created#{ticketListBean.sortIndicator('createdAt')}"/>
+                        </f:facet>
+                        <h:outputText value="#{t.createdAt}">
+                            <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                        </h:outputText>
+                    </h:column>
+                </h:dataTable>
+
+                <h:outputText value="No tickets found." style="display:block; padding:1.5rem;"
+                              rendered="#{empty ticketListBean.tickets}"/>
+            </div>
+
+            <p>
+                <h:commandButton value="Previous" action="#{ticketListBean.previousPage}"
+                                 rendered="#{ticketListBean.hasPrevious}"/>
+                <h:outputText value=" Page #{ticketListBean.currentPageNumber} of #{ticketListBean.totalPages} "
+                              rendered="#{ticketListBean.totalPages gt 0}"/>
+                <h:commandButton value="Next" action="#{ticketListBean.nextPage}"
+                                 rendered="#{ticketListBean.hasNext}"/>
+            </p>
+        </h:form>
+    </ui:define>
+</ui:composition>

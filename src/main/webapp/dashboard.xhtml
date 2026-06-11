@@ -1,0 +1,181 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">Dashboard</ui:define>
+
+    <ui:define name="content">
+        <h1>Dashboard</h1>
+        <p class="subtitle">
+            #{userSession.currentUser.email} — #{userSession.currentUser.roles}
+        </p>
+
+        <!-- ======================= CUSTOMER ======================= -->
+        <h:panelGroup rendered="#{not empty dashboardBean.customerDashboard}">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">In progress</div>
+                    <div class="stat-value">#{dashboardBean.customerDashboard.openCount}</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Waiting for my reply</div>
+                    <div class="stat-value">#{dashboardBean.customerDashboard.waitingForMeCount}</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Resolved</div>
+                    <div class="stat-value">#{dashboardBean.customerDashboard.resolvedCount}</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Recent activity</h2>
+                <h:dataTable value="#{dashboardBean.customerDashboard.recentTickets}" var="t"
+                             styleClass="data-table"
+                             rendered="#{not empty dashboardBean.customerDashboard.recentTickets}">
+                    <h:column>
+                        <f:facet name="header">Title</f:facet>
+                        <h:link outcome="/tickets/detail" value="#{t.title}">
+                            <f:param name="id" value="#{t.id}"/>
+                        </h:link>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Status</f:facet>
+                        <span class="badge badge-#{t.status}">#{t.status}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Updated</f:facet>
+                        <h:outputText value="#{t.updatedAt}">
+                            <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                        </h:outputText>
+                    </h:column>
+                </h:dataTable>
+            </div>
+        </h:panelGroup>
+
+        <!-- ======================= AGENT ======================= -->
+        <h:panelGroup rendered="#{not empty dashboardBean.agentDashboard}">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Assigned to me</div>
+                    <div class="stat-value">#{dashboardBean.agentDashboard.myAssignedCount}</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Unassigned (my depts)</div>
+                    <div class="stat-value">#{dashboardBean.agentDashboard.unassignedCount}</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Urgent</div>
+                    <div class="stat-value">#{dashboardBean.agentDashboard.urgentCount}</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Waiting for agent</div>
+                    <div class="stat-value">#{dashboardBean.agentDashboard.waitingForAgentCount}</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Assigned to me</h2>
+                <h:dataTable value="#{dashboardBean.agentDashboard.myAssignedTickets}" var="t"
+                             styleClass="data-table"
+                             rendered="#{not empty dashboardBean.agentDashboard.myAssignedTickets}">
+                    <h:column>
+                        <f:facet name="header">Title</f:facet>
+                        <h:link outcome="/tickets/detail" value="#{t.title}">
+                            <f:param name="id" value="#{t.id}"/>
+                        </h:link>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Status</f:facet>
+                        <span class="badge badge-#{t.status}">#{t.status}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Priority</f:facet>
+                        <span class="prio prio-#{t.priority}">#{t.priority}</span>
+                    </h:column>
+                </h:dataTable>
+                <h:outputText value="Nothing assigned to you."
+                              rendered="#{empty dashboardBean.agentDashboard.myAssignedTickets}"/>
+            </div>
+
+            <div class="card">
+                <h2>Oldest unassigned in my departments</h2>
+                <h:dataTable value="#{dashboardBean.agentDashboard.unassignedTickets}" var="t"
+                             styleClass="data-table"
+                             rendered="#{not empty dashboardBean.agentDashboard.unassignedTickets}">
+                    <h:column>
+                        <f:facet name="header">Title</f:facet>
+                        <h:link outcome="/tickets/detail" value="#{t.title}">
+                            <f:param name="id" value="#{t.id}"/>
+                        </h:link>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Priority</f:facet>
+                        <span class="prio prio-#{t.priority}">#{t.priority}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Created</f:facet>
+                        <h:outputText value="#{t.createdAt}">
+                            <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                        </h:outputText>
+                    </h:column>
+                </h:dataTable>
+                <h:outputText value="No unassigned tickets — nice."
+                              rendered="#{empty dashboardBean.agentDashboard.unassignedTickets}"/>
+            </div>
+        </h:panelGroup>
+
+        <!-- ======================= ADMIN ======================= -->
+        <h:panelGroup rendered="#{not empty dashboardBean.adminDashboard}">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Open tickets (not closed)</div>
+                    <div class="stat-value">#{dashboardBean.adminDashboard.totalNotClosedCount}</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>By status</h2>
+                <ui:repeat value="#{dashboardBean.adminDashboard.ticketsByStatus.entrySet().toArray()}" var="e">
+                    <span class="badge badge-#{e.key}">#{e.key}</span>
+                    <strong>#{e.value}</strong> &#160;&#160;
+                </ui:repeat>
+
+                <h2>By priority</h2>
+                <ui:repeat value="#{dashboardBean.adminDashboard.ticketsByPriority.entrySet().toArray()}" var="e">
+                    <span class="prio prio-#{e.key}">#{e.key}</span>
+                    <strong>#{e.value}</strong> &#160;&#160;
+                </ui:repeat>
+            </div>
+
+            <div class="card">
+                <h2>Recently updated</h2>
+                <h:dataTable value="#{dashboardBean.adminDashboard.recentlyUpdatedTickets}" var="t"
+                             styleClass="data-table"
+                             rendered="#{not empty dashboardBean.adminDashboard.recentlyUpdatedTickets}">
+                    <h:column>
+                        <f:facet name="header">Title</f:facet>
+                        <h:link outcome="/tickets/detail" value="#{t.title}">
+                            <f:param name="id" value="#{t.id}"/>
+                        </h:link>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Status</f:facet>
+                        <span class="badge badge-#{t.status}">#{t.status}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Priority</f:facet>
+                        <span class="prio prio-#{t.priority}">#{t.priority}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Updated</f:facet>
+                        <h:outputText value="#{t.updatedAt}">
+                            <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                        </h:outputText>
+                    </h:column>
+                </h:dataTable>
+            </div>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

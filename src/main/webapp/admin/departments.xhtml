@@ -1,0 +1,67 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">Departments</ui:define>
+
+    <ui:define name="content">
+        <h1>Department Management</h1>
+        <p class="subtitle">Departments route tickets to the right team</p>
+
+        <h:messages globalOnly="true" styleClass="messages"/>
+
+        <div class="card" style="padding:0; overflow:hidden;">
+            <h:form id="listForm">
+                <h:dataTable value="#{adminDepartmentBean.departments}" var="d" styleClass="data-table">
+                    <h:column>
+                        <f:facet name="header">Name</f:facet>
+                        #{d.name}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Active</f:facet>
+                        <span class="badge #{d.active ? 'badge-RESOLVED' : 'badge-CLOSED'}">
+                            #{d.active ? 'ACTIVE' : 'INACTIVE'}
+                        </span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <h:commandButton value="Deactivate"
+                                         action="#{adminDepartmentBean.setActive(d.id, false)}"
+                                         rendered="#{d.active}"/>
+                        <h:commandButton value="Activate"
+                                         action="#{adminDepartmentBean.setActive(d.id, true)}"
+                                         rendered="#{!d.active}"/>
+                    </h:column>
+                </h:dataTable>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0;">Create department</h2>
+            <h:form id="createForm">
+                <h:outputLabel for="name" value="Name:&#160;"/>
+                <h:inputText id="name" value="#{adminDepartmentBean.command.name}" size="40"/>
+                <h:commandButton id="createButton" value="Create"
+                                 action="#{adminDepartmentBean.create}"/>
+                <h:message for="name" styleClass="field-error"/>
+            </h:form>
+
+            <h2>Rename department</h2>
+            <h:form id="renameForm">
+                <h:selectOneMenu id="department" value="#{adminDepartmentBean.renameDepartmentId}">
+                    <f:selectItem itemValue="#{null}" itemLabel="-- department --"
+                                  noSelectionOption="true"/>
+                    <f:selectItems value="#{adminDepartmentBean.departments}" var="d"
+                                   itemValue="#{d.id}" itemLabel="#{d.name}"/>
+                </h:selectOneMenu>
+                <h:outputText value="&#160;new name:&#160;"/>
+                <h:inputText id="newName" value="#{adminDepartmentBean.renameName}" size="30"/>
+                <h:commandButton id="renameButton" value="Rename"
+                                 action="#{adminDepartmentBean.rename}"/>
+                <h:message for="newName" styleClass="field-error"/>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,79 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">Categories</ui:define>
+
+    <ui:define name="content">
+        <h1>Category Management</h1>
+        <p class="subtitle">Categories classify tickets inside a department</p>
+
+        <h:messages globalOnly="true" styleClass="messages"/>
+
+        <div class="card" style="padding:0; overflow:hidden;">
+            <h:form id="listForm">
+                <h:dataTable value="#{adminCategoryBean.categories}" var="c" styleClass="data-table">
+                    <h:column>
+                        <f:facet name="header">Category</f:facet>
+                        #{c.name}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Department</f:facet>
+                        #{c.department.name}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Active</f:facet>
+                        <span class="badge #{c.active ? 'badge-RESOLVED' : 'badge-CLOSED'}">
+                            #{c.active ? 'ACTIVE' : 'INACTIVE'}
+                        </span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <h:commandButton value="Deactivate"
+                                         action="#{adminCategoryBean.setActive(c.id, false)}"
+                                         rendered="#{c.active}"/>
+                        <h:commandButton value="Activate"
+                                         action="#{adminCategoryBean.setActive(c.id, true)}"
+                                         rendered="#{!c.active}"/>
+                    </h:column>
+                </h:dataTable>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-top:0;">Create category</h2>
+            <h:form id="createForm">
+                <h:outputLabel for="name" value="Name:&#160;"/>
+                <h:inputText id="name" value="#{adminCategoryBean.command.name}" size="30"/>
+                <h:outputLabel for="department" value="&#160;in&#160;"/>
+                <h:selectOneMenu id="department" value="#{adminCategoryBean.command.departmentId}">
+                    <f:selectItem itemValue="#{null}" itemLabel="-- department --"
+                                  noSelectionOption="true"/>
+                    <f:selectItems value="#{adminCategoryBean.departments}" var="d"
+                                   itemValue="#{d.id}" itemLabel="#{d.name}"/>
+                </h:selectOneMenu>
+                <h:commandButton id="createButton" value="Create"
+                                 action="#{adminCategoryBean.create}"/>
+                <h:message for="name" styleClass="field-error"/>
+                <h:message for="department" styleClass="field-error"/>
+            </h:form>
+
+            <h2>Rename category</h2>
+            <h:form id="renameForm">
+                <h:selectOneMenu id="category" value="#{adminCategoryBean.renameCategoryId}">
+                    <f:selectItem itemValue="#{null}" itemLabel="-- category --"
+                                  noSelectionOption="true"/>
+                    <f:selectItems value="#{adminCategoryBean.categories}" var="c"
+                                   itemValue="#{c.id}" itemLabel="#{c.name} (#{c.department.name})"/>
+                </h:selectOneMenu>
+                <h:outputText value="&#160;new name:&#160;"/>
+                <h:inputText id="newName" value="#{adminCategoryBean.renameName}" size="30"/>
+                <h:commandButton id="renameButton" value="Rename"
+                                 action="#{adminCategoryBean.rename}"/>
+                <h:message for="newName" styleClass="field-error"/>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

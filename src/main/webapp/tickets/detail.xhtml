@@ -1,0 +1,158 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <f:metadata>
+        <f:viewParam name="id" value="#{ticketDetailBean.id}"/>
+        <f:viewAction action="#{ticketDetailBean.load}"/>
+    </f:metadata>
+
+    <ui:define name="title">Ticket</ui:define>
+
+    <ui:define name="content">
+        <h:messages globalOnly="true" styleClass="messages"/>
+
+        <h:panelGroup rendered="#{not empty ticketDetailBean.ticket}">
+            <h1>#{ticketDetailBean.ticket.title}</h1>
+            <p class="subtitle">
+                ##{ticketDetailBean.ticket.id} &#160;•&#160; #{ticketDetailBean.ticket.ticketNumber}
+            </p>
+
+            <div class="card">
+                <p>
+                    <span class="badge badge-#{ticketDetailBean.ticket.status}">#{ticketDetailBean.ticket.status}</span>
+                    &#160;
+                    <span class="prio prio-#{ticketDetailBean.ticket.priority}">#{ticketDetailBean.ticket.priority}</span>
+                </p>
+                <p>
+                    <strong>Category:</strong> #{ticketDetailBean.ticket.category.name}
+                    &#160;•&#160;
+                    <strong>Department:</strong> #{ticketDetailBean.ticket.department.name}
+                </p>
+                <p>
+                    <strong>Created by:</strong> #{ticketDetailBean.ticket.creator.fullName}
+                    &#160;•&#160;
+                    <strong>Assigned to:</strong>
+                    #{empty ticketDetailBean.ticket.assignedAgent ? 'Unassigned' : ticketDetailBean.ticket.assignedAgent.fullName}
+                    &#160;•&#160;
+                    <strong>Created:</strong>
+                    <h:outputText value="#{ticketDetailBean.ticket.createdAt}">
+                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                    </h:outputText>
+                </p>
+
+                <h2>Description</h2>
+                <p><h:outputText value="#{ticketDetailBean.ticket.description}"/></p>
+            </div>
+
+            <h:panelGroup rendered="#{userSession.agent or userSession.admin}">
+                <div class="card">
+                    <h2 style="margin-top:0;">Actions</h2>
+
+                    <h:form id="assignForm">
+                        <h:commandButton id="assignMe" value="Assign to me"
+                                         action="#{ticketDetailBean.assignToMe}"/>
+                        <h:outputText value="&#160;"/>
+                        <h:commandButton id="unassign" value="Unassign"
+                                         action="#{ticketDetailBean.unassign}"
+                                         rendered="#{not empty ticketDetailBean.ticket.assignedAgent}"/>
+                        <h:outputText value="&#160;or assign to:&#160;"/>
+                        <h:selectOneMenu id="agentSelect" value="#{ticketDetailBean.selectedAgentId}">
+                            <f:selectItem itemValue="#{null}" itemLabel="-- agent --"
+                                          noSelectionOption="true"/>
+                            <f:selectItems value="#{ticketDetailBean.agents}" var="a"
+                                           itemValue="#{a.id}" itemLabel="#{a.fullName}"/>
+                        </h:selectOneMenu>
+                        <h:commandButton id="assignAgent" value="Assign to agent"
+                                         action="#{ticketDetailBean.assignToAgent}"/>
+                    </h:form>
+
+                    <h:form id="statusForm" rendered="#{not empty ticketDetailBean.manualStatusTargets}">
+                        <p>
+                            <h:outputLabel for="statusSelect" value="Change status to:&#160;"/>
+                            <h:selectOneMenu id="statusSelect"
+                                             value="#{ticketDetailBean.statusCommand.newStatus}">
+                                <f:selectItem itemValue="#{null}" itemLabel="-- status --"
+                                              noSelectionOption="true"/>
+                                <f:selectItems value="#{ticketDetailBean.manualStatusTargets}"/>
+                            </h:selectOneMenu>
+                            <h:commandButton id="changeStatus" value="Change status"
+                                             action="#{ticketDetailBean.changeStatus}"/>
+                            <h:message for="statusSelect" styleClass="field-error"/>
+                        </p>
+                    </h:form>
+
+                    <h:form id="priorityForm">
+                        <p>
+                            <h:outputLabel for="prioritySelect" value="Change priority to:&#160;"/>
+                            <h:selectOneMenu id="prioritySelect"
+                                             value="#{ticketDetailBean.priorityCommand.newPriority}">
+                                <f:selectItems value="#{ticketDetailBean.priorities}"/>
+                            </h:selectOneMenu>
+                            <h:commandButton id="changePriority" value="Change priority"
+                                             action="#{ticketDetailBean.changePriority}"/>
+                            <h:message for="prioritySelect" styleClass="field-error"/>
+                        </p>
+                    </h:form>
+                </div>
+            </h:panelGroup>
+
+            <h:form id="lifecycleForm"
+                    rendered="#{ticketDetailBean.canClose or ticketDetailBean.canReopen}">
+                <h:commandButton id="closeTicket" value="Close ticket"
+                                 action="#{ticketDetailBean.closeTicket}"
+                                 rendered="#{ticketDetailBean.canClose}"/>
+                <h:outputText value="&#160;"/>
+                <h:commandButton id="reopenTicket" value="Reopen ticket"
+                                 action="#{ticketDetailBean.reopenTicket}"
+                                 rendered="#{ticketDetailBean.canReopen}"/>
+            </h:form>
+
+            <div class="card" style="padding:0; overflow:hidden;">
+                <h:dataTable value="#{ticketDetailBean.comments}" var="c"
+                             styleClass="data-table"
+                             rendered="#{not empty ticketDetailBean.comments}">
+                    <h:column>
+                        <f:facet name="header">Author</f:facet>
+                        #{c.author.fullName}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">When</f:facet>
+                        <h:outputText value="#{c.createdAt}">
+                            <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                        </h:outputText>
+                    </h:column>
+                    <h:column rendered="#{userSession.agent or userSession.admin}">
+                        <f:facet name="header">Type</f:facet>
+                        <span class="badge badge-#{c.visibility}">#{c.visibility}</span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Comment</f:facet>
+                        #{c.body}
+                    </h:column>
+                </h:dataTable>
+                <h:outputText value="No comments yet." style="display:block; padding:1.5rem;"
+                              rendered="#{empty ticketDetailBean.comments}"/>
+            </div>
+
+            <div class="card">
+                <h:form id="commentForm">
+                    <p>
+                        <h:outputLabel for="body" value="Add to the conversation"/><br/>
+                        <h:inputTextarea id="body" value="#{ticketDetailBean.commentCommand.body}"
+                                         rows="4" cols="60"/>
+                        <h:message for="body" styleClass="field-error"/>
+                    </p>
+                    <h:commandButton id="addComment" value="Add comment"
+                                     action="#{ticketDetailBean.addComment}"/>
+                    <h:outputText value="&#160;"/>
+                    <h:commandButton id="addNote" value="Add internal note"
+                                     action="#{ticketDetailBean.addInternalNote}"
+                                     rendered="#{userSession.agent or userSession.admin}"/>
+                </h:form>
+            </div>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

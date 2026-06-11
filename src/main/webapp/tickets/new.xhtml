@@ -1,0 +1,53 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">New Ticket</ui:define>
+
+    <ui:define name="content">
+        <h1>New Ticket</h1>
+        <p class="subtitle">Describe your problem and we will route it to the right team</p>
+
+        <div class="card">
+            <h:form id="ticketForm">
+                <h:messages globalOnly="true" styleClass="messages"/>
+
+                <p>
+                    <h:outputLabel for="title" value="Title"/><br/>
+                    <h:inputText id="title" value="#{ticketCreateBean.command.title}" size="60"/>
+                    <h:message for="title" styleClass="field-error"/>
+                </p>
+                <p>
+                    <h:outputLabel for="description" value="Description"/><br/>
+                    <h:inputTextarea id="description" value="#{ticketCreateBean.command.description}"
+                                     rows="8" cols="60"/>
+                    <h:message for="description" styleClass="field-error"/>
+                </p>
+                <p>
+                    <h:outputLabel for="category" value="Category"/><br/>
+                    <h:selectOneMenu id="category" value="#{ticketCreateBean.command.categoryId}">
+                        <f:selectItem itemValue="#{null}" itemLabel="-- select a category --"
+                                      noSelectionOption="true"/>
+                        <f:selectItems value="#{ticketCreateBean.categories}" var="cat"
+                                       itemValue="#{cat.id}"
+                                       itemLabel="#{cat.name} (#{cat.department.name})"/>
+                    </h:selectOneMenu>
+                    <h:message for="category" styleClass="field-error"/>
+                </p>
+                <p>
+                    <h:outputLabel for="priority" value="Priority"/><br/>
+                    <h:selectOneMenu id="priority" value="#{ticketCreateBean.command.priority}">
+                        <f:selectItems value="#{ticketCreateBean.priorities}"/>
+                    </h:selectOneMenu>
+                    <h:message for="priority" styleClass="field-error"/>
+                </p>
+                <p>
+                    <h:commandButton id="createButton" value="Create ticket"
+                                     action="#{ticketCreateBean.create}"/>
+                </p>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

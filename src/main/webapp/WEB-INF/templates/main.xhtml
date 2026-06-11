@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <title><ui:insert name="title">Helpdesk</ui:insert> - Helpdesk</title>
+    <h:outputStylesheet library="css" name="app.css"/>
+</h:head>
+<h:body>
+    <div class="app-header">
+        <div class="container header-inner">
+            <span class="brand">&#9881; Helpdesk</span>
+            <div class="header-right">
+                <span class="user-name">#{userSession.currentUser.fullName}</span>
+                <h:form styleClass="inline-form">
+                    <h:commandButton value="Log out" action="#{userSession.logout}"
+                                     styleClass="btn-header"/>
+                </h:form>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-nav">
+        <div class="container nav-inner">
+            <h:link outcome="/dashboard" value="Dashboard"
+                    styleClass="nav-link #{view.viewId eq '/dashboard.xhtml' ? 'nav-active' : ''}"/>
+            <h:link outcome="/tickets/list" value="Tickets"
+                    styleClass="nav-link #{view.viewId eq '/tickets/list.xhtml' ? 'nav-active' : ''}"/>
+            <h:link outcome="/tickets/new" value="New ticket"
+                    styleClass="nav-link #{view.viewId eq '/tickets/new.xhtml' ? 'nav-active' : ''}"/>
+            <h:panelGroup rendered="#{userSession.admin}">
+                <h:link outcome="/admin/users" value="Users"
+                        styleClass="nav-link #{view.viewId eq '/admin/users.xhtml' ? 'nav-active' : ''}"/>
+                <h:link outcome="/admin/departments" value="Departments"
+                        styleClass="nav-link #{view.viewId eq '/admin/departments.xhtml' ? 'nav-active' : ''}"/>
+                <h:link outcome="/admin/categories" value="Categories"
+                        styleClass="nav-link #{view.viewId eq '/admin/categories.xhtml' ? 'nav-active' : ''}"/>
+                <h:link outcome="/admin/audit-log" value="Audit log"
+                        styleClass="nav-link #{view.viewId eq '/admin/audit-log.xhtml' ? 'nav-active' : ''}"/>
+            </h:panelGroup>
+        </div>
+    </div>
+
+    <main class="container content">
+        <ui:insert name="content"/>
+    </main>
+</h:body>
+</html>

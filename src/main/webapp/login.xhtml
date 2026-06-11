@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html">
+<h:head>
+    <title>Login - Helpdesk</title>
+    <h:outputStylesheet library="css" name="app.css"/>
+</h:head>
+<h:body>
+    <div class="center-screen">
+        <div class="login-card">
+            <div class="login-brand">&#9881; Helpdesk</div>
+            <p class="subtitle">Sign in to open and follow your tickets</p>
+
+            <h:form id="loginForm">
+                <h:messages globalOnly="true" styleClass="messages"/>
+
+                <p>
+                    <h:outputLabel for="email" value="Email"/><br/>
+                    <h:inputText id="email" value="#{loginBean.email}" required="true"
+                                 requiredMessage="Email is required"/>
+                </p>
+                <p>
+                    <h:outputLabel for="password" value="Password"/><br/>
+                    <h:inputSecret id="password" value="#{loginBean.password}" required="true"
+                                   requiredMessage="Password is required"/>
+                </p>
+                <p>
+                    <h:commandButton id="loginButton" value="Log in" action="#{loginBean.login}"/>
+                </p>
+
+                <h:message for="email" styleClass="field-error"/>
+                <h:message for="password" styleClass="field-error"/>
+            </h:form>
+        </div>
+    </div>
+</h:body>
+</html>
